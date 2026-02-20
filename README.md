@@ -1,74 +1,191 @@
-# Welcome to your Lovable project
+# SmartVision+ AI Surveillance
 
-## Project info
+SmartVision+ is an end‑to‑end smart city surveillance platform for the **UBDT hackathon**. It combines a modern React dashboard with an AI backend (FastAPI + ONNX models like ArcFace and YOLO) to provide:
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+- Criminal face registration and recognition
+- Video analytics with object / threat detection
+- Traffic intelligence and vehicle counting
+- Suspicious activity and crowd monitoring
+- Alert center and live camera monitoring
+- Video forensics and enhancement
 
-## How can I edit this code?
+---
 
-There are several ways of editing your application.
+## 1. Project Structure
 
-**Use Lovable**
+```text
+vision-smart-sight-main/
+  backend/
+    alertCenter/
+    criminalrecognition/
+    crowdMonitoring/
+    dashboard/
+    livemonitoring/
+    suspiciousActivity/
+    trafficanalytics/
+    videoanalytics/
+    videoForensics/
+    common/          # shared AI utilities (ArcFace, YOLO, etc.)
+    models/          # .onnx model files
+    main.py          # FastAPI app entrypoint
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+  src/
+    components/      # UI components (shadcn-ui, custom cards, charts)
+    data/mockData.ts # default empty mocks (can be replaced by API calls)
+    pages/           # Dashboard, CriminalRecognition, VideoAnalytics, etc.
+    App.tsx, main.tsx
 
-Changes made via Lovable will be committed automatically to this repo.
+  public/, index.html, vite.config.ts, etc.
+```
 
-**Use your preferred IDE**
+---
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 2. Technology Stack
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+**Frontend**
+- Vite + React + TypeScript
+- Tailwind CSS
+- shadcn-ui component primitives
+- framer-motion for animations
+- lucide-react icons
+- recharts for analytics charts
 
-Follow these steps:
+**Backend**
+- Python 3
+- FastAPI
+- ONNX Runtime (for running models like ArcFace, YOLO)
+- Pillow, NumPy for image preprocessing
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
+The backend is organized **by feature**, each folder exposing its own FastAPI router.
+
+---
+
+## 3. Features
+
+### 3.1 Criminal Recognition
+- Register new suspects with face images, name, case ID, priority and location.
+- Encodes faces using an **ArcFace ONNX** model and stores embeddings.
+- Frontend page: `src/pages/CriminalRecognition.tsx`.
+- Backend router: `backend/criminalrecognition/router.py`.
+
+Example endpoints:
+- `POST /api/criminal-recognition/suspects` – register & encode face (multipart form with image).
+- `GET  /api/criminal-recognition/suspects` – list registered suspects.
+
+### 3.2 Video Analytics
+- Upload CCTV images/frames for AI analysis.
+- Uses a **YOLO ONNX** model to count humans, vehicles, weapons, suspicious activity, and accidents.
+- Frontend: `src/pages/VideoAnalytics.tsx`.
+- Backend: `backend/videoanalytics/router.py`.
+
+Key endpoint:
+- `POST /api/video-analytics/analyze-image` – returns detection counts and a risk level.
+
+### 3.3 Traffic Intelligence
+- Vehicle counting and classification over time.
+- Frontend visualizes hourly counts using bar and pie charts.
+- Backend: `backend/trafficanalytics/router.py` → `GET /api/traffic-analytics/data`.
+
+### 3.4 Suspicious Activity
+- AI‑detected anomalies and incidents.
+- Frontend: `src/pages/SuspiciousActivity.tsx`.
+- Backend: `backend/suspiciousActivity/router.py` → `GET /api/suspicious-activity/activities`.
+
+### 3.5 Alert Center
+- Central place for all alerts (criminal, suspicious, traffic, crowd).
+- Frontend: `src/pages/AlertCenter.tsx`.
+- Backend: `backend/alertCenter/router.py` → `GET /api/alerts`.
+
+### 3.6 Live Monitoring
+- Live camera grid with search and layouts.
+- Frontend: `src/pages/LiveMonitoring.tsx`.
+- Backend: `backend/livemonitoring/router.py` → `GET /api/live-monitoring/cameras`.
+
+### 3.7 Crowd Monitoring
+- Crowd density and risk levels per zone.
+- Backend: `backend/crowdMonitoring/router.py` → `GET /api/crowd-monitoring/zones`.
+
+### 3.8 Video Forensics
+- AI‑powered video enhancement pipeline (super resolution, deblurring, etc. – currently stubbed).
+- Frontend: `src/pages/VideoForensics.tsx`.
+- Backend: `backend/videoForensics/router.py` → `POST /api/video-forensics/enhance`.
+
+---
+
+## 4. Getting Started
+
+### 4.1 Prerequisites
+
+- Node.js (v18+ recommended)
+- Python 3.10+
+- Git
+
+On Windows you may also want a virtual environment for Python.
+
+### 4.2 Clone and install
+
+```bash
+# clone
 git clone <YOUR_GIT_URL>
+cd vision-smart-sight-main
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# install frontend deps
+npm install
+```
 
-# Step 3: Install the necessary dependencies.
-npm i
+### 4.3 Run the frontend
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+By default Vite serves on `http://localhost:5173`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+### 4.4 Setup and run the backend
 
-**Use GitHub Codespaces**
+From the `backend` folder:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+cd backend
+python -m venv venv
+venv\Scripts\activate
+pip install fastapi uvicorn[standard] onnxruntime pillow numpy
+```
 
-## What technologies are used for this project?
+Place your model files in:
 
-This project is built with:
+- `backend/models/arcface.onnx`
+- `backend/models/yolo.onnx`
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Then start the API server:
 
-## How can I deploy this project?
+```bash
+uvicorn main:app --reload
+```
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+The backend runs at `http://127.0.0.1:8000`.
 
-## Can I connect a custom domain to my Lovable project?
+---
 
-Yes, you can!
+## 5. Frontend ↔ Backend Integration
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+The React pages were initially wired to `mockData.ts`. To use real data:
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
-# ubdt_hackthon
+1. Replace usages of `mock*` arrays (alerts, cameras, criminals, traffic, etc.) with `fetch` calls to the backend endpoints.
+2. For file uploads (criminal faces, video analytics, video forensics), use `FormData` and `fetch`/`axios` with `multipart/form-data`.
+3. Keep the routes aligned with the prefixes configured in `backend/main.py` (for example `/api/criminal-recognition/suspects`).
+
+This separation keeps the UI nice and responsive while delegating all heavy AI work to the Python backend.
+
+---
+
+## 6. Roadmap / Ideas
+
+- Persist data in a database (PostgreSQL / SQLite) instead of in‑memory lists.
+- WebSocket support for real‑time alerts and camera statuses.
+- Better matching logic for face recognition using cosine similarity.
+- Batch processing pipelines for large video files.
+- Model monitoring (latency, accuracy, drift) dashboards.
+
+Feel free to adapt this project structure and APIs to your specific hackathon requirements.
+
